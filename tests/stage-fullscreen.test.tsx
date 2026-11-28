@@ -21,6 +21,7 @@ vi.mock("three", async (importOriginal) => {
     }
     render() {}
     dispose() {}
+    forceContextLoss() {}
   }
   return { ...real, WebGLRenderer: FakeRenderer };
 });

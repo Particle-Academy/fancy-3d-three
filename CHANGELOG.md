@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-11-28
+
+### Fixed
+
+- **A `<Stage>`, a `<SceneView>` or the `<Canvas>` engine now releases its WebGL
+  context when it unmounts.** `renderer.dispose()` frees three's GPU resources
+  but leaves the context alive until garbage collection, and Chrome keeps at
+  most 16: mounting and unmounting more views than that logged "Too many active
+  WebGL contexts. Oldest context will be lost." and could evict a context a view
+  on screen was still using. The renderer is now disposed and then
+  `forceContextLoss()`-ed. A host that released contexts by hand after unmount
+  can drop that workaround; keeping it is harmless. Nothing else to do.
+
 ## [0.5.0] — 2026-11-28
 
 ### Added

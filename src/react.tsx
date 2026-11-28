@@ -343,6 +343,9 @@ export function Stage({
       ro.disconnect();
       controls.dispose();
       renderer.dispose();
+      // dispose() frees three's GPU resources but not the context itself, which
+      // then lives until GC; Chrome keeps 16 and evicts the oldest past that.
+      renderer.forceContextLoss();
       setStage(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

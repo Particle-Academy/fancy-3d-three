@@ -63,6 +63,8 @@ export const threeEngine: CanvasEngine = {
       cancelAnimationFrame(raf);
       ro.disconnect();
       renderer.dispose();
+      // Release the WebGL context now rather than at GC (Chrome keeps 16).
+      renderer.forceContextLoss();
       if (overlay.parentElement === host) host.removeChild(overlay);
     }
 
