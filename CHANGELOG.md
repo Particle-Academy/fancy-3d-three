@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Patch the Vite development dependency tree for GHSA-p4f5-76q4-ffq7; dev-server only; the published package is unchanged.
+
 ## [0.5.1] — 2026-11-28
 
 ### Fixed
