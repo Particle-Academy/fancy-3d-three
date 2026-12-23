@@ -13,6 +13,7 @@
  */
 import * as THREE from "three";
 import type { CanvasEngine, EngineHandle, ViewportState } from "@particle-academy/fancy-3d";
+import { setSceneCanvas } from "./scene-canvas";
 
 export const threeEngine: CanvasEngine = {
   name: "three",
@@ -29,6 +30,7 @@ export const threeEngine: CanvasEngine = {
     host.appendChild(overlay);
 
     const scene = new THREE.Scene();
+    setSceneCanvas(scene, overlay);
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
     camera.position.set(0, 0, 8);
     camera.lookAt(0, 0, 0);

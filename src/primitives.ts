@@ -18,6 +18,8 @@ import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
 import type { SceneTheme, WidgetSpec } from "@particle-academy/fancy-3d";
 import { PX_PER_UNIT, scenePalette } from "@particle-academy/fancy-3d";
 import { TEX_SCALE, paintWidget } from "./painters";
+import { defaultColor } from "./default-colors";
+import { sceneCanvas } from "./scene-canvas";
 
 export type PaintFn = (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
 
@@ -165,7 +167,7 @@ export interface BuildingOpts {
   depth: number;
   /** Surface applied to all 6 faces (cheap path). */
   surface?: SurfaceContent;
-  /** Per-face surfaces; missing faces use `surface` or a default grey. */
+  /** Per-face surfaces; missing faces use `surface`, else `--fancy-3d-building` or a default grey. */
   faces?: Partial<Record<BoxFace, SurfaceContent>>;
 }
 
@@ -187,7 +189,7 @@ export function createBuilding(opts: BuildingOpts): THREE.Mesh {
   // Per-face: three exposes 6 geometry groups, one per face — assign a material
   // array in +X,-X,+Y,-Y,+Z,-Z order.
   const materials = THREE_FACE_ORDER.map((face) => {
-    const surface = opts.faces?.[face] ?? opts.surface ?? { type: "color" as const, color: "#475569" };
+    const surface = opts.faces?.[face] ?? opts.surface ?? { type: "color" as const, color: defaultColor("building", sceneCanvas(opts.scene)) };
     const isSide = face === "front" || face === "back";
     return buildSurface(surface, { worldWidth: isSide ? opts.width : opts.depth, worldHeight: opts.height }).material;
   });
@@ -361,6 +363,7 @@ export interface SignOpts {
   postHeight?: number;
   postThickness?: number;
   surface: SurfaceContent;
+  /** Post color. Defaults to `--fancy-3d-sign-post`, else a dark grey. */
   postColor?: string;
 }
 
@@ -374,7 +377,7 @@ export function createSign(opts: SignOpts): SignResult {
   const name = opts.name ?? "sign";
   const postHeight = opts.postHeight ?? 1.4;
   const postThickness = opts.postThickness ?? 0.12;
-  const postColor = opts.postColor ?? "#1f2937";
+  const postColor = opts.postColor ?? defaultColor("signPost", sceneCanvas(opts.scene));
 
   const root = new THREE.Group();
   root.name = `${name}-root`;
@@ -406,7 +409,7 @@ export interface MonitorOpts {
   height: number;
   /** Front-to-back depth of the display chassis. Defaults to 0.18. */
   depth?: number;
-  /** Bezel color. Defaults to near-black. */
+  /** Bezel color. Defaults to `--fancy-3d-monitor-bezel`, else near-black. */
   bezel?: string;
   /** Screen surface — color, paint, or widget. */
   screen: SurfaceContent;
@@ -424,7 +427,7 @@ export interface MonitorResult {
 export function createMonitor(opts: MonitorOpts): MonitorResult {
   const name = opts.name ?? "monitor";
   const depth = opts.depth ?? 0.18;
-  const bezelColor = new THREE.Color(opts.bezel ?? "#0b0f17");
+  const bezelColor = new THREE.Color(opts.bezel ?? defaultColor("bezel", sceneCanvas(opts.scene)));
   const bodyMat = new THREE.MeshStandardMaterial({ color: bezelColor, roughness: 0.5, metalness: 0.1 });
 
   const root = new THREE.Group();

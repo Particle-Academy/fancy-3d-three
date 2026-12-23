@@ -30,7 +30,7 @@ import {
 } from "react";
 import {
   FIT_PADDING,
-  SCENE_PALETTES,
+  scenePalette,
   fitZoom,
   frameScene,
   resolveSceneTheme,
@@ -52,6 +52,8 @@ import {
   type FullscreenMode,
 } from "@particle-academy/fancy-3d/fullscreen";
 import { createCard3D, createPanel } from "./primitives";
+import { defaultColor, defaultColorCss } from "./default-colors";
+import { setSceneCanvas } from "./scene-canvas";
 
 /* ------------------------------------------------------------------ */
 /* 2D perspective transform — maps a unit rectangle to a 4-point quad  */
@@ -161,7 +163,7 @@ export interface StageProps {
   cameraAlpha?: number;
   /** Initial vertical angle from +Y (radians). Defaults to π/2.4. */
   cameraBeta?: number;
-  /** Background clear color (CSS colour), or `"transparent"` to show the page behind the canvas. Defaults to a near-black. */
+  /** Background clear color (CSS colour), or `"transparent"` to show the page behind the canvas. Defaults to `--fancy-3d-stage-bg`, else a near-black. */
   clearColor?: string;
   /** Disable the default lights / camera if you want to set your own. */
   bare?: boolean;
@@ -215,7 +217,7 @@ export function Stage({
   cameraTarget = [0, 1.5, 0],
   cameraAlpha = Math.PI / 2,
   cameraBeta = Math.PI / 2.4,
-  clearColor = "#06080f",
+  clearColor,
   bare = false,
   onReady,
   overlay,
@@ -262,9 +264,10 @@ export function Stage({
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, stencil: true });
     renderer.setPixelRatio(window.devicePixelRatio || 1);
-    applyClearColor(renderer, clearColor);
+    applyClearColor(renderer, clearColor ?? defaultColor("stage", canvas));
 
     const scene = new THREE.Scene();
+    setSceneCanvas(scene, canvas);
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
     const target = new THREE.Vector3(...cameraTarget);
 
@@ -392,14 +395,15 @@ export interface MonitorProps {
   height: number;
   /** Y-axis rotation in radians. */
   rotationY?: number;
-  /** Bezel color. Defaults to a near-black frame. */
+  /** Bezel color. Defaults to `--fancy-3d-monitor-bezel`, else a near-black frame. */
   bezel?: string;
   /** Bezel thickness in world units. Defaults to 0.06; 0 draws no bezel. */
   bezelThickness?: number;
   /**
    * Background color visible behind the React content, or `"transparent"`
    * when the content brings its own surface (a rounded card): the pane is then
-   * not drawn, so nothing square shows around the content's corners.
+   * not drawn, so nothing square shows around the content's corners. Defaults
+   * to `--fancy-3d-monitor-bg`, else a near-black.
    */
   background?: string;
   /** Design-time pixel width for the children. Defaults to `width * 360`. */
@@ -416,9 +420,9 @@ export function Monitor({
   width,
   height,
   rotationY = 0,
-  bezel = "#0b0f17",
+  bezel,
   bezelThickness = 0.06,
-  background = "#0b1220",
+  background,
   pixelWidth,
   pixelHeight,
   name = "screen",
@@ -438,7 +442,7 @@ export function Monitor({
       bezelThickness > 0
         ? new THREE.Mesh(
             new THREE.BoxGeometry(width + bezelThickness * 2, height + bezelThickness * 2, bezelThickness),
-            new THREE.MeshStandardMaterial({ color: new THREE.Color(bezel), roughness: 0.5, metalness: 0.1 }),
+            new THREE.MeshStandardMaterial({ color: new THREE.Color(bezel ?? defaultColor("bezel", stage.canvas)), roughness: 0.5, metalness: 0.1 }),
           )
         : null;
     if (bezelMesh) {
@@ -450,7 +454,7 @@ export function Monitor({
     const transparent = background === "transparent";
     const pane = new THREE.Mesh(
       new THREE.PlaneGeometry(width, height),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(transparent ? "#000000" : background), side: THREE.DoubleSide, toneMapped: false }),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(transparent ? "#000000" : (background ?? defaultColor("monitor", stage.canvas))), side: THREE.DoubleSide, toneMapped: false }),
     );
     // A transparent Monitor still needs its pane as the projection target; it is just not drawn.
     pane.visible = !transparent;
@@ -564,7 +568,7 @@ export function Monitor({
         transformOrigin: "0 0",
         pointerEvents: "auto",
         overflow: "hidden",
-        background: background === "transparent" ? "transparent" : background,
+        background: background ?? defaultColorCss("monitor"),
         borderRadius: background === "transparent" ? 0 : 4,
         display: "none",
       }}
@@ -692,7 +696,7 @@ function SceneViewContent({
 }: Omit<SceneViewProps, "className" | "style" | "children" | "overlay" | "fullscreen" | "defaultFullscreen" | "onFullscreenChange" | "fullscreenLabels" | "fullscreenButton" | "ref">) {
   const stage = useStage();
   const resolved = useSceneTheme(theme, stage.canvas);
-  const palette = SCENE_PALETTES[resolved];
+  const palette = useMemo(() => scenePalette(resolved, stage.canvas), [resolved, stage.canvas]);
   const placements = useMemo(() => sceneToWorld(scene), [scene]);
   const liveContent = new Map<string, ReactNode>();
   if (live) {

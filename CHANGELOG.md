@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Default colours follow the kit's theme tokens.** A theme can now set the
+  `<Stage>` background (`--fancy-3d-stage-bg`, else `--fancy-surface-dark`), the
+  `<Monitor>` background (`--fancy-3d-monitor-bg`, else `--fancy-surface-dark`),
+  monitor bezels (`--fancy-3d-monitor-bezel`, else `--fancy-p-neutral-950`), the
+  `createSign` post (`--fancy-3d-sign-post`, else `--fancy-p-neutral-800`) and
+  plain building faces (`--fancy-3d-building`, else `--fancy-p-neutral-600`).
+  Your own props still win, and with no token set nothing changes. The colours
+  are read when a mesh is built: after switching theme at run time, remount the
+  `<Stage>` or rebuild the mesh.
+- `<SceneView>` asks fancy-3d for its canvas and card-edge colours where the
+  view is, so they follow the theme too once the installed fancy-3d reads tokens.
+
 ### Security
 
 - Patch the cross-spawn development dependency tree for GHSA-ghv9-86vm-4v8m on Windows; the published package is unchanged.

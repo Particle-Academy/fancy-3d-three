@@ -60,6 +60,20 @@ The Babylon twin uses the same names with `babylon`. Use `install-instructions`
   `[data-theme="dark"]`). Pass `theme: "dark"` on a widget surface,
   `createCard3D` or `<SceneView>` to pin one.
 
+- **Default colours follow the kit's theme.** A prop always wins. Otherwise:
+
+  | Default | Tokens, first one set wins | With none set |
+  |---|---|---|
+  | `<Stage>` background | `--fancy-3d-stage-bg`, `--fancy-surface-dark` | `#06080f` |
+  | `<Monitor>` background | `--fancy-3d-monitor-bg`, `--fancy-surface-dark` | `#0b1220` |
+  | `<Monitor>` / `createMonitor` bezel | `--fancy-3d-monitor-bezel`, `--fancy-p-neutral-950` | `#0b0f17` |
+  | `createSign` post | `--fancy-3d-sign-post`, `--fancy-p-neutral-800` | `#1f2937` |
+  | `createBuilding` / `createPillar` faces | `--fancy-3d-building`, `--fancy-p-neutral-600` | `#475569` |
+
+  WebGL cannot read CSS, so they are read when the mesh is built, at the scene's
+  canvas (the document root when no scene is passed). After
+  switching theme at run time, remount the `<Stage>` or rebuild the mesh.
+
 ## Traps
 
 - **Full screen is built in.** `<Stage>` and `<SceneView>` show a
